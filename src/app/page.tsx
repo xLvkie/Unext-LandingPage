@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import { 
   GraduationCap, 
   Building2, 
@@ -20,12 +19,58 @@ import {
 // Importamos el componente Button de shadcn
 import { Button } from "@/components/ui/button";
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:4200";
+
+const landingCopy = {
+  "es-419": {
+    vision: "Visión",
+    goals: "Metas",
+    how: "Cómo Funciona",
+    benefits: "Beneficios",
+    access: "Acceder a Unext",
+    hero: "Conectamos el talento universitario con oportunidades reales y validadas",
+    start: "Comenzar Ahora",
+    discover: "Descubrir cómo funciona",
+    lang: "Cambiar a inglés",
+    menu: "Abrir menú",
+  },
+  "en-US": {
+    vision: "Vision",
+    goals: "Goals",
+    how: "How it works",
+    benefits: "Benefits",
+    access: "Enter Unext",
+    hero: "We connect university talent with real, validated opportunities",
+    start: "Get started",
+    discover: "See how it works",
+    lang: "Switch to Spanish",
+    menu: "Open menu",
+  },
+} as const;
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const router = useRouter();
+  const [locale, setLocale] = useState<"es-419" | "en-US">("es-419");
+  const t = landingCopy[locale];
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("unext_locale");
+    if (saved === "en-US" || saved === "es-419") {
+      setLocale(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("unext_locale", locale);
+    document.documentElement.lang = locale === "en-US" ? "en" : "es";
+  }, [locale]);
 
   const handleIngresar = () => {
-    router.push('/login'); 
+    window.location.href = `${APP_URL}/login`;
+  };
+
+  const toggleLocale = () => {
+    setLocale((current) => (current === "es-419" ? "en-US" : "es-419"));
   };
 
   return (
@@ -46,19 +91,27 @@ export default function LandingPage() {
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#vision" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">Visión</a>
-            <a href="#metas" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">Metas</a>
-            <a href="#como-funciona" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">Cómo Funciona</a>
-            <a href="#beneficios" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">Beneficios</a>
+            <a href="#vision" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">{t.vision}</a>
+            <a href="#metas" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">{t.goals}</a>
+            <a href="#como-funciona" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">{t.how}</a>
+            <a href="#beneficios" className="text-sm font-medium text-[#475569] hover:text-[#274DEA] transition-colors">{t.benefits}</a>
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
+            <button
+              type="button"
+              onClick={toggleLocale}
+              aria-label={t.lang}
+              className="text-sm font-semibold text-[#274DEA]"
+            >
+              {locale === "en-US" ? "ES" : "EN"}
+            </button>
             {/* Uso de Button de shadcn en el Header */}
             <Button
               onClick={handleIngresar}
               className="px-6 py-2.5 rounded-lg bg-[#274DEA] hover:bg-[#1E3BB8] text-white text-sm font-semibold shadow-md shadow-[#274DEA]/25 hover:shadow-lg transition-all flex items-center gap-2 h-auto"
             >
-              <span>Acceder a Unext</span>
+              <span>{t.access}</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
@@ -67,6 +120,8 @@ export default function LandingPage() {
             <button 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-[#475569] hover:bg-[#E4F0FF]"
+              aria-label={t.menu}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -83,7 +138,7 @@ export default function LandingPage() {
               onClick={handleIngresar}
               className="w-full mt-2 py-3 rounded-lg bg-[#274DEA] hover:bg-[#1E3BB8] text-white text-sm font-semibold flex items-center justify-center gap-2 h-auto"
             >
-              <span>Acceder a Unext</span>
+              <span>{t.access}</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
@@ -104,8 +159,7 @@ export default function LandingPage() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] leading-tight mb-6">
-            Conectamos el talento universitario con <br className="hidden sm:block" />
-            <span className="text-[#274DEA]">oportunidades reales y validadas</span>
+            {t.hero}
           </h1>
 
           <p className="max-w-2xl mx-auto text-lg sm:text-xl text-[#475569] mb-10 leading-relaxed">
@@ -118,14 +172,14 @@ export default function LandingPage() {
               onClick={handleIngresar}
               className="w-full sm:w-auto px-8 py-6 rounded-xl bg-[#274DEA] hover:bg-[#1E3BB8] text-white font-bold text-base shadow-lg shadow-[#274DEA]/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 h-auto"
             >
-              <span>Comenzar Ahora</span>
+              <span>{t.start}</span>
               <ArrowRight className="w-5 h-5" />
             </Button>
             <a
               href="#como-funciona"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[#FFFDFF] hover:bg-white text-[#274DEA] border border-[#8EB9FC] font-semibold text-base shadow-sm hover:shadow transition-all text-center"
             >
-              Descubrir cómo funciona
+              {t.discover}
             </a>
           </div>
 
