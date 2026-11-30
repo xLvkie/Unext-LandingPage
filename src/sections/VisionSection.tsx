@@ -69,7 +69,7 @@ export function VisionSection() {
           </RevealOnScroll>
 
           <RevealOnScroll direction="right" delay={100}>
-            <div className="space-y-4 rounded-2xl border border-[#274DEA]/15 bg-gradient-to-br from-[#F4F7FF] to-[#EEF3FF]/70 p-6 shadow-sm sm:p-8">
+            <div className="space-y-4 rounded-2xl border border-[#274DEA]/15 bg-linear-to-br from-[#F4F7FF] to-[#EEF3FF]/70 p-6 shadow-sm sm:p-8">
               {t.vision.pillars.map((pillar) => {
                 const Icon = pillarIcons[pillar.id];
                 return (
