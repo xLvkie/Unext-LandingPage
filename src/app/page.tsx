@@ -1,25 +1,29 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { 
-  GraduationCap, 
-  Building2, 
-  Award, 
-  Sparkles, 
-  Search, 
-  ShieldCheck, 
-  ArrowRight, 
-  CheckCircle2, 
-  Menu, 
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  GraduationCap,
+  Building2,
+  Award,
+  Sparkles,
+  Search,
+  ShieldCheck,
+  ArrowRight,
+  CheckCircle2,
+  Menu,
   X,
   FileCheck,
-  Briefcase
-} from 'lucide-react';
+  Briefcase,
+} from "lucide-react";
 
 // Importamos el componente Button de shadcn
 import { Button } from "@/components/ui/button";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:4200";
+const LOCALE_STORAGE_KEY = "unext_locale";
+const LOCALE_CHANGE_EVENT = "unext-locale-change";
+
+type Locale = "es-419" | "en-US";
 
 const landingCopy = {
   "es-419": {
@@ -48,29 +52,48 @@ const landingCopy = {
   },
 } as const;
 
+function subscribeToLocale(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(LOCALE_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(LOCALE_CHANGE_EVENT, callback);
+  };
+}
+
+function getLocaleSnapshot(): Locale {
+  const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+  return saved === "en-US" || saved === "es-419" ? saved : "es-419";
+}
+
+function getServerLocaleSnapshot(): Locale {
+  return "es-419";
+}
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [locale, setLocale] = useState<"es-419" | "en-US">("es-419");
+  const locale = useSyncExternalStore(
+    subscribeToLocale,
+    getLocaleSnapshot,
+    getServerLocaleSnapshot
+  );
   const t = landingCopy[locale];
 
+  // Sincroniza únicamente el atributo lang del DOM externo
   useEffect(() => {
-    const saved = window.localStorage.getItem("unext_locale");
-    if (saved === "en-US" || saved === "es-419") {
-      setLocale(saved);
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem("unext_locale", locale);
     document.documentElement.lang = locale === "en-US" ? "en" : "es";
   }, [locale]);
 
   const handleIngresar = () => {
-    window.location.href = `${APP_URL}/login`;
+    // Redirección externa hacia la app en puerto 4200 (o NEXT_PUBLIC_APP_URL)
+    const loginUrl = new URL("/login", APP_URL);
+    window.location.assign(loginUrl);
   };
 
   const toggleLocale = () => {
-    setLocale((current) => (current === "es-419" ? "en-US" : "es-419"));
+    const nextLocale: Locale = locale === "es-419" ? "en-US" : "es-419";
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    window.dispatchEvent(new Event(LOCALE_CHANGE_EVENT));
   };
 
   return (
