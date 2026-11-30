@@ -1,9 +1,5 @@
 const DEFAULT_APP_URL = "https://unext-app.netlify.app";
 
-/**
- * Normalizes an application base URL by stripping trailing slashes and
- * rejecting empty or invalid values in favor of the production fallback.
- */
 function normalizeAppUrl(rawUrl: string | undefined): string {
   const trimmed = rawUrl?.trim();
   if (!trimmed) {

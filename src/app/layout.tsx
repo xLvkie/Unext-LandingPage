@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UNEXT — Conecta tu talento con las mejores oportunidades",
+  title: "UNEXT | Conecta tu talento con las mejores oportunidades",
   description:
     "Red interuniversitaria de empleabilidad certificada. Conectamos el talento universitario con prácticas y empleos reales respaldados por su institución.",
 };
