@@ -17,7 +17,6 @@ import {
   Briefcase
 } from 'lucide-react';
 
-// Importamos el componente Button de shadcn
 import { Button } from "@/components/ui/button";
 
 export default function LandingPage() {
